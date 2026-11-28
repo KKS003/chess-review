@@ -1,0 +1,88 @@
+:root {
+  color-scheme: dark;
+  color: #f2f3f5;
+  background: #101114;
+  --muted: #b7bec8;
+  --border: #363c46;
+  --green: #328260;
+  --tint: #24362f;
+}
+
+.site-header, .card { background: #191c21; }
+
+.replay-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-left: auto;
+  font-size: .875rem;
+}
+
+.replay-links a {
+  color: var(--muted);
+  text-decoration: none;
+  padding-block: 7px;
+}
+
+.replay-links a[aria-current="page"], .replay-links a:hover {
+  color: #a8e7c3;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.offline-status { margin: 0 0 14px; }
+#lessons { margin-top: 0; }
+
+button, input, textarea {
+  background: #22262d;
+  color: #f2f3f5;
+  border-color: var(--border);
+}
+
+button.primary { background: #246849; border-color: #459b72; }
+button.primary:hover:not(:disabled) { background: #2e7957; }
+:focus-visible { outline-color: #a8e7c3; }
+textarea[aria-invalid="true"] { border-color: #ff8c84; }
+a { color: #a8e7c3; }
+.error { color: #ffa59e; }
+
+.eval-bar { background: #343b43; border-color: #727e89; }
+.eval-bar::after { border-color: #82948b; }
+#white-fill { background: #eef1e9; }
+#black-fill { background: #080a0d; }
+#white-chance { background: #2b3239; }
+#black-chance { background: #101114; border-color: #515a66; }
+.move-review, .move-row button[aria-current="step"] { background: var(--tint); color: #d7f4e4; }
+.move-row:nth-child(odd) { background: #22262d; }
+.grade { color: #9cdbaf; }
+.grade[data-grade="brilliant"] { color: #76e2d7; }
+.grade[data-grade="great"] { color: #a4c8ff; }
+.grade[data-grade="inaccuracy"] { color: #f5d684; }
+.grade[data-grade="mistake"] { color: #ffaf7d; }
+.grade[data-grade="blunder"] { color: #ff9690; }
+#graph { filter: invert(.9) hue-rotate(156deg); }
+
+.cm-chessboard.default .board .square.white { fill: #ccd8bd; }
+.cm-chessboard.default .board .square.black { fill: #738f70; }
+
+.lesson-explanation {
+  background: #182b40;
+  color: #c4dcfa;
+  border-color: #395472;
+}
+
+.lesson-explanation[data-tone="correct"] {
+  background: #173525;
+  color: #b6e8c9;
+  border-color: #386a4d;
+}
+
+.lesson-explanation[data-tone="wrong"] {
+  background: #422322;
+  color: #ffc0ba;
+  border-color: #794440;
+}
+
+.lesson-sections button[data-invalid="true"] { color: #ffa59e; border-color: #794440; }
+
+#catalog-status { white-space: pre-line; }
