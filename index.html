@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6ef">
+  <title>Replay Chess</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./vendor/cm-chessboard/assets/chessboard.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./lessons.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js": "./vendor/chess/chess.js",
+        "https://cdn.jsdelivr.net/npm/cm-chessboard@8.15.8/src/Chessboard.js": "./vendor/local-chessboard.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span aria-hidden="true">♞</span> Replay Chess
+      <nav class="replay-links" aria-label="Main sections">
+        <a href="#review">Review</a>
+        <a href="#lessons">Lessons</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1 id="review">Game review</h1>
+    <p id="offline-status" class="hint" role="status" style="margin-bottom: 12px">
+      Preparing offline files…
+    </p>
+
+    <div class="layout">
+      <section class="card board-card" aria-label="Game board">
+        <div class="player"><strong id="black-name">Black</strong></div>
+
+        <div class="board-layout">
+          <div class="eval-column" aria-hidden="true">
+            <span>W</span>
+            <div id="white-bar" class="eval-bar pending">
+              <div id="white-fill" class="eval-fill"></div>
+            </div>
+          </div>
+
+          <div class="board-frame">
+            <div id="board" aria-label="Chessboard"></div>
+            <svg id="best-arrow" viewBox="0 0 8 8" aria-hidden="true" hidden>
+              <defs>
+                <marker id="arrow-head" viewBox="0 0 1 1" refX=".85" refY=".5"
+                  markerWidth=".48" markerHeight=".48" markerUnits="userSpaceOnUse"
+                  orient="auto">
+                  <path d="M 0 0 L 1 .5 L 0 1 Z" fill="#ffb235"></path>
+                </marker>
+              </defs>
+              <line id="arrow-line" stroke="#ffb235" stroke-width=".19"
+                stroke-linecap="round" marker-end="url(#arrow-head)"></line>
+            </svg>
+          </div>
+
+          <div class="eval-column" aria-hidden="true">
+            <span>B</span>
+            <div id="black-bar" class="eval-bar pending">
+              <div id="black-fill" class="eval-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="player"><strong id="white-name">White</strong></div>
+
+        <div class="navigation" aria-label="Move navigation">
+          <button id="first" type="button" disabled>Start</button>
+          <button id="previous" type="button" disabled>Back</button>
+          <button id="next" type="button" disabled>Next</button>
+          <button id="last" type="button" disabled>End</button>
+        </div>
+
+        <p id="position" class="position" aria-live="polite">Loading board…</p>
+
+        <div class="chances" aria-label="Estimated win chances">
+          <span id="white-chance">White —</span>
+          <span id="black-chance">Black —</span>
+        </div>
+        <p id="score" class="hint"></p>
+
+        <div id="move-review" class="move-review" hidden>
+          <p id="move-summary"></p>
+          <button id="toggle-alternative" type="button" hidden></button>
+        </div>
+
+        <p class="hint">Swipe left for the next move or right to go back. Arrow keys work too.</p>
+      </section>
+
+      <div class="sidebar">
+        <section class="card panel" aria-labelledby="import-title">
+          <h2 id="import-title">Import game</h2>
+          <form id="import-form">
+            <label for="pgn">PGN from Chess.com</label>
+            <textarea id="pgn" rows="5" spellcheck="false"
+              placeholder="Paste one complete PGN here"></textarea>
+            <p id="import-error" class="error" role="alert" hidden></p>
+            <div class="actions">
+              <button id="load" class="primary" type="submit" disabled>Load game</button>
+              <button id="sample" type="button" disabled>Try sample</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card panel" aria-labelledby="analysis-title">
+          <h2 id="analysis-title">Stockfish analysis</h2>
+          <form id="analysis-form" class="actions analysis-form">
+            <div>
+              <label for="depth">Depth</label>
+              <input id="depth" type="number" inputmode="numeric"
+                min="1" max="20" step="1" value="12" required>
+            </div>
+            <button id="analyze" class="primary" type="submit" disabled>Analyze game</button>
+            <button id="cancel" type="button" disabled>Cancel</button>
+          </form>
+
+          <progress id="progress" aria-label="Positions analyzed" value="0" max="1"></progress>
+          <p id="analysis-status" class="hint" role="status">Load a game to begin.</p>
+
+          <figure>
+            <figcaption>Evaluation by position</figcaption>
+            <canvas id="graph" width="720" height="200" role="img"
+              aria-label="Evaluation graph. No evaluations yet."></canvas>
+            <p class="hint">Above the middle favors White. Below it favors Black.</p>
+          </figure>
+        </section>
+
+        <section class="card panel" aria-labelledby="moves-title">
+          <div class="panel-header">
+            <h2 id="moves-title">Moves</h2>
+            <span id="move-count" class="hint"></span>
+          </div>
+          <div id="move-list" aria-label="Select a move"></div>
+        </section>
+      </div>
+    </div>
+
+    <section id="lessons" aria-labelledby="lessons-title">
+      <h2 id="lessons-title">Lessons</h2>
+
+      <div class="lesson-layout">
+        <div class="card panel">
+          <h3>Lesson library</h3>
+          <label for="lesson-files">Import lesson files</label>
+          <input id="lesson-files" type="file" accept=".json,application/json" multiple disabled>
+
+          <div class="actions">
+            <button id="lesson-copy" type="button">Copy AI prompt</button>
+          </div>
+          <textarea id="lesson-prompt" rows="8" aria-label="AI lesson prompt"
+            readonly hidden></textarea>
+
+          <p id="lesson-import-status" class="hint" role="status">Loading lesson tools…</p>
+          <ul id="lesson-library" aria-label="Imported lessons"></ul>
+        </div>
+
+        <article id="lesson-view" class="card panel" hidden>
+          <h3 id="lesson-title"></h3>
+          <p id="lesson-progress" class="hint"></p>
+
+          <div id="lesson-play-area" hidden>
+            <div id="lesson-board-frame">
+              <div id="lesson-board" aria-label="Lesson chessboard"></div>
+              <svg id="lesson-overlay" viewBox="0 0 8 8" aria-hidden="true">
+                <defs>
+                  <marker id="lesson-arrow-head" viewBox="0 0 1 1" refX=".85" refY=".5"
+                    markerWidth=".48" markerHeight=".48" markerUnits="userSpaceOnUse"
+                    orient="auto">
+                    <path d="M 0 0 L 1 .5 L 0 1 Z" fill="#ffb235"></path>
+                  </marker>
+                </defs>
+                <rect id="lesson-highlight" width="1" height="1" hidden></rect>
+                <line id="lesson-reply-arrow" stroke="#ffb235" stroke-width=".20"
+                  stroke-linecap="round" marker-end="url(#lesson-arrow-head)" hidden></line>
+              </svg>
+            </div>
+          </div>
+
+          <div id="lesson-explanation" class="lesson-explanation" data-tone="info">
+            <p id="lesson-goal"></p>
+            <div aria-live="polite">
+              <p id="lesson-message"></p>
+              <p id="lesson-hint" hidden></p>
+            </div>
+          </div>
+
+          <label id="lesson-practice-label" class="lesson-toggle" hidden>
+            <input id="lesson-practice" type="checkbox">
+            Let me play my side
+          </label>
+
+          <form id="lesson-san-form" class="actions lesson-san" hidden>
+            <div>
+              <label for="lesson-san">Or enter a move in SAN</label>
+              <input id="lesson-san" type="text" placeholder="e.g. Nf3"
+                autocomplete="off" autocapitalize="off" spellcheck="false" required>
+            </div>
+            <button type="submit">Play move</button>
+          </form>
+
+          <div class="actions">
+            <button id="lesson-back" type="button" hidden>Back</button>
+            <button id="lesson-next" type="button" hidden>Next</button>
+            <button id="lesson-solution" type="button" hidden>Show solution</button>
+            <button id="lesson-retry" type="button" hidden>Retry</button>
+            <button id="lesson-next-section" class="primary" type="button" hidden>Next section</button>
+          </div>
+
+          <p id="lesson-attempts" class="hint"></p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="hint" style="margin-top: 24px">
+      <a href="./vendor/stockfish/Copying.txt">Stockfish license</a>
+      ·
+      <a href="https://github.com/nmrugg/stockfish.js/tree/3f5d4d17bee569cbec41d5f6abed23717eb17c01">Stockfish source</a>
+    </footer>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./lessons.js"></script>
+  <script type="module" src="./offline.js"></script>
+</body>
+</html>

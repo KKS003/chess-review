@@ -1,0 +1,133 @@
+{
+  "lessons": [
+    {
+      "title": "Fool’s Mate",
+      "sections": [
+        {
+          "type": "text",
+          "text": "White’s f-pawn normally shields the diagonal from h4 to e1. When White pushes both the f-pawn and the g-pawn, Black’s queen can sometimes use that diagonal to give mate."
+        },
+        {
+          "type": "puzzle",
+          "text": "Play Black’s two moves in Fool’s Mate after White opens with 1. f3.",
+          "setupMoves": ["f3"],
+          "userColor": "black",
+          "line": [
+            {
+              "move": "e5",
+              "side": "user",
+              "hint": "Clear a diagonal for your queen while putting a pawn in the center.",
+              "why": "Moving the e-pawn clears e7, opening the queen’s diagonal from d8 to h4.",
+              "wrong": {
+                "a6": "The a-pawn move leaves e7 occupied, so your queen cannot reach h4 after White pushes the g-pawn.",
+                "Nc6": "Developing the knight leaves your e-pawn on e7, where it blocks the queen’s route to h4."
+              }
+            },
+            {
+              "move": "g4",
+              "side": "opponent",
+              "why": "White advances the g-pawn past g3, leaving the entire diagonal from h4 to the king on e1 open."
+            },
+            {
+              "move": "Qh4#",
+              "side": "user",
+              "hint": "Look for a queen check along the diagonal White just opened.",
+              "why": "The queen checks along h4–g3–f2–e1. White cannot capture the queen, block the check, or move the king to safety.",
+              "wrong": {
+                "Qf6": "The queen stops short of h4 and gives no check, allowing White to play h3 and prepare to meet a later queen move to h4 with Rxh4.",
+                "d5": "This opens a line for your bishop but gives White a turn to address the exposed diagonal before the queen can use it."
+              }
+            }
+          ],
+          "summary": "Before pushing the pawns near your king, check which lines those pawns are shielding."
+        }
+      ]
+    },
+    {
+      "title": "Scholar’s Mate",
+      "sections": [
+        {
+          "type": "text",
+          "text": "At the start of the game, Black’s king is the only piece defending f7. A bishop on c4 can protect a queen that captures on f7."
+        },
+        {
+          "type": "guided",
+          "text": "Bring your queen into the attack on f7, then finish the mate after Black attacks your queen.",
+          "setupMoves": ["e4", "e5", "Bc4", "Nc6"],
+          "userColor": "white",
+          "line": [
+            {
+              "move": "Qh5",
+              "side": "user",
+              "hint": "Find a queen square with a clear diagonal to f7.",
+              "why": "From h5 the queen attacks f7 through g6. The bishop on c4 already covers f7, so the two pieces threaten mate there.",
+              "wrong": {
+                "Nf3": "This develops a knight and attacks e5, but the knight does not attack f7 and the bishop has no partner for the mating attack.",
+                "d3": "This supports e4 and opens a line for the bishop on c1, but it leaves the queen on d1 and creates no immediate threat on f7."
+              }
+            },
+            {
+              "move": "Nf6",
+              "side": "opponent",
+              "why": "Black attacks the queen on h5 with the knight. The knight leaves the queen’s route to f7 open."
+            },
+            {
+              "move": "Qxf7#",
+              "side": "user",
+              "hint": "Look for a checking capture on a square your bishop already protects.",
+              "why": "The queen checks from f7, where the bishop on c4 prevents the king from capturing it. Black has no safe king move, and the queen’s adjacent check cannot be blocked.",
+              "wrong": {
+                "Qxe5+": "The knight on c6 can capture the checking queen with Nxe5.",
+                "Qh4": "The queen moves out of the knight’s attack but gives up the immediate mate by leaving the diagonal to f7."
+              }
+            }
+          ],
+          "summary": "The bishop’s protection of f7 lets the queen give mate from beside the king."
+        }
+      ]
+    },
+    {
+      "title": "Back-Rank Mate with Two Rooks",
+      "sections": [
+        {
+          "type": "text",
+          "text": "A king can be trapped on its back rank by its own pawns. When a rook defends that rank, a second attacking rook can make the difference."
+        },
+        {
+          "type": "puzzle",
+          "text": "Use both white rooks to force checkmate in two moves.",
+          "startFen": "r5k1/5ppp/8/8/8/8/4R3/4R1K1 w - - 0 1",
+          "userColor": "white",
+          "line": [
+            {
+              "move": "Re8+",
+              "side": "user",
+              "hint": "Give a check that forces Black’s rook onto the same file as your two rooks.",
+              "why": "The front rook checks along the eighth rank. Black’s rooks and pawns offer no way to block the check, so the rook on a8 must capture on e8.",
+              "wrong": {
+                "Re7": "The rook stops a rank short and gives Black time to play h6, opening an escape square on h7.",
+                "Re6": "Black can capture the advanced rook with fxe6, and the f-pawn’s departure gives the king an escape square on f7."
+              }
+            },
+            {
+              "move": "Rxe8",
+              "side": "opponent",
+              "why": "Black’s rook captures the checking rook. The king’s pawns occupy f7, g7, and h7, and the checking rook controls the neighboring back-rank squares."
+            },
+            {
+              "move": "Rxe8#",
+              "side": "user",
+              "hint": "Use your remaining rook to restore the check along the eighth rank.",
+              "why": "The second rook captures Black’s last rook and controls f8 and h8. Black’s own pawns still occupy every escape square on the seventh rank.",
+              "wrong": {
+                "Re7": "The rook stops short of the capture, and Black can take it with Rxe7.",
+                "Rd1": "Moving off the e-file misses the mate and leaves Black’s rook in play, where it can give check with Re1+."
+              }
+            }
+          ],
+          "summary": "The first rook forces the defender onto the e-file, and the second rook captures it with mate."
+        }
+      ]
+    }
+  ]
+}
