@@ -1,0 +1,68 @@
+{
+  "id": "opening-principles-1",
+  "title": "Opening Principles: The Italian Game",
+  "level": "beginner",
+  "source": "AI-generated",
+  "summary": "Control the center, develop your pieces, and castle early.",
+  "sections": [
+    {
+      "type": "guided",
+      "text": "You are White. Follow the three opening goals: take the center, develop knights and bishops, and castle.",
+      "setupMoves": [],
+      "userColor": "white",
+      "line": [
+        {
+          "move": "e4",
+          "side": "user",
+          "hint": "Move a central pawn two squares.",
+          "why": "The e-pawn takes space in the center and opens lines for your queen and bishop.",
+          "wrong": {
+            "a3": "A rim pawn move does nothing for the center or your development.",
+            "Nh3": "Knights on the edge control few squares. Knights are better placed toward the center."
+          }
+        },
+        { "move": "e5", "side": "opponent", "why": "Black also fights for the center." },
+        {
+          "move": "Nf3",
+          "side": "user",
+          "hint": "Develop a knight so that it also attacks a pawn.",
+          "why": "The knight develops toward the center and attacks the e5 pawn.",
+          "wrong": {
+            "Qh5": "Bringing the queen out early lets Black chase it with developing moves, so you lose time."
+          }
+        },
+        { "move": "Nc6", "side": "opponent", "why": "Black defends the pawn and develops a piece." },
+        {
+          "move": "Bc4",
+          "side": "user",
+          "hint": "Put the bishop on a diagonal aimed at f7.",
+          "why": "The bishop develops to an active diagonal and eyes the weak f7 square.",
+          "wrong": {
+            "h4": "An edge pawn move does not develop a piece. Spend your moves on pieces first."
+          }
+        },
+        { "move": "Bc5", "side": "opponent", "why": "Black mirrors with an active bishop." },
+        {
+          "move": "O-O",
+          "side": "user",
+          "hint": "Your king is still in the center. Get it to safety.",
+          "why": "Castling puts the king in a safer place and brings the rook toward the center. After this, your king is safe and your pieces are developed.",
+          "wrong": {
+            "Ng5": "Moving the same piece again while your king is still in the center wastes time and can backfire."
+          }
+        },
+        { "move": "Nf6", "side": "opponent", "why": "Black develops the second knight." },
+        {
+          "move": "d3",
+          "side": "user",
+          "hint": "Support your center pawn and open the c1 bishop.",
+          "why": "The pawn supports e4 and frees your bishop on c1. Center, development, safety: all three goals are done.",
+          "wrong": {
+            "a3": "This does not support the center or develop a piece."
+          }
+        }
+      ],
+      "summary": "Remember the order: center, develop, castle. Avoid moving the same piece twice or bringing the queen out early."
+    }
+  ]
+}

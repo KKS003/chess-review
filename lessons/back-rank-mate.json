@@ -1,0 +1,29 @@
+{
+  "id": "back-rank-mate-1",
+  "title": "Back-Rank Mate",
+  "level": "beginner",
+  "source": "AI-generated",
+  "summary": "A king trapped behind its own pawns can be checkmated by a single rook on the back rank.",
+  "sections": [
+    {
+      "type": "puzzle",
+      "text": "White to move. Black's king is boxed in by its own pawns. Find the checkmate.",
+      "startFen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+      "setupMoves": [],
+      "userColor": "white",
+      "line": [
+        {
+          "move": "Rd8#",
+          "side": "user",
+          "hint": "Which square on the back rank gives check, with nothing able to block or capture?",
+          "why": "The rook checks along the 8th rank. The king cannot step to f8 or h8 because the rook covers them, and its own pawns block f7, g7 and h7. Nothing can capture the rook. That is a back-rank mate.",
+          "wrong": {
+            "Rd7": "This is not check. The rook attacks f7, but the king protects that pawn, and Black gets a free move to make room for the king.",
+            "Rd5": "This is not check, so Black has time to play a move like h6 and give the king an escape square."
+          }
+        }
+      ],
+      "summary": "Before castling or pushing pawns, give your king an escape square. Players who never do this are always at risk of a back-rank mate."
+    }
+  ]
+}

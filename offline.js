@@ -1,4 +1,4 @@
-const version = 'replay-chess-offline-v3';
+const version = 'replay-chess-offline-v4';
 const status = document.getElementById('offline-status');
 
 function reportController() {

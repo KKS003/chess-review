@@ -1,4 +1,4 @@
-const version = 'replay-chess-offline-v3';
+const version = 'replay-chess-offline-v4';
 const scope = self.registration.scope;
 const cachePrefix = `replay-chess:${scope}:`;
 const cacheName = cachePrefix + version;

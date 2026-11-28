@@ -1,3 +1,8 @@
 {
-  "files": []
+  "files": [
+    "lessons/back-rank-mate.json",
+    "lessons/opening-principles.json",
+    "lessons/skewer.json",
+    "lessons/ladder-mate.json"
+  ]
 }

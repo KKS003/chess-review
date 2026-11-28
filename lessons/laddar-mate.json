@@ -1,0 +1,39 @@
+{
+  "id": "ladder-mate-1",
+  "title": "Ladder Mate with Two Rooks",
+  "level": "beginner",
+  "source": "AI-generated",
+  "summary": "Two rooks can checkmate by cutting off one rank and then giving check on the next.",
+  "sections": [
+    {
+      "type": "puzzle",
+      "text": "White to move. Use both rooks to checkmate the king in two moves.",
+      "startFen": "6k1/8/8/8/8/8/R7/1R4K1 w - - 0 1",
+      "setupMoves": [],
+      "userColor": "white",
+      "line": [
+        {
+          "move": "Rb7",
+          "side": "user",
+          "hint": "First cut the king off from the 7th rank. This is a quiet move.",
+          "why": "The rook on b7 controls the whole 7th rank, so the king cannot step off the back rank.",
+          "wrong": {
+            "Ra8+": "This is check, but the king escapes to the 7th rank, so there is no mate.",
+            "Rb8+": "This is check, but the king escapes to the 7th rank, so there is no mate."
+          }
+        },
+        { "move": "Kf8", "side": "opponent", "why": "The king has only back-rank squares left to move to." },
+        {
+          "move": "Ra8#",
+          "side": "user",
+          "hint": "Now give check with the other rook.",
+          "why": "One rook checks along the 8th rank, and the other rook guards the 7th rank, so the king has nowhere to go. Checkmate.",
+          "wrong": {
+            "Ra7": "This is not check. Keep the pressure on the back rank."
+          }
+        }
+      ],
+      "summary": "In ladder mates, one rook controls a rank and the other checks on the next. They take turns climbing like a ladder."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "skewer-1",
+  "title": "The Skewer",
+  "level": "beginner",
+  "source": "AI-generated",
+  "summary": "A skewer attacks a valuable piece so it must move, exposing a piece behind it.",
+  "sections": [
+    {
+      "type": "puzzle",
+      "text": "White to move. Black's king and queen are on the same rank. Win the queen.",
+      "startFen": "3k3q/8/8/8/8/8/8/R5K1 w - - 0 1",
+      "setupMoves": [],
+      "userColor": "white",
+      "line": [
+        {
+          "move": "Ra8+",
+          "side": "user",
+          "hint": "Check the king along the 8th rank, so that the queen behind it is exposed.",
+          "why": "The rook gives check along the rank. The king must move, and the queen on h8 is then attacked by the rook with nothing in between. This is a skewer.",
+          "wrong": {
+            "Rd1+": "This is check, but there is nothing behind the king on the d-file. The king steps aside and you win nothing.",
+            "Ra7": "This is not check, and Black's queen attacks your rook along the long diagonal."
+          }
+        },
+        { "move": "Kd7", "side": "opponent", "why": "The king has to leave the 8th rank. Black cannot save the queen." },
+        {
+          "move": "Rxh8",
+          "side": "user",
+          "hint": "The rank is open now. Take the queen.",
+          "why": "The king moved away, so the rook captures the queen. A skewer wins material because the front piece must run."
+        }
+      ],
+      "summary": "A skewer is the reverse of a pin: the more valuable piece is in front, it has to move, and you capture the piece behind it."
+    }
+  ]
+}
