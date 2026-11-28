@@ -29,7 +29,7 @@
           "hint": "Now give check with the other rook.",
           "why": "One rook checks along the 8th rank, and the other rook guards the 7th rank, so the king has nowhere to go. Checkmate.",
           "wrong": {
-            "Ra7": "This is not check. Keep the pressure on the back rank."
+            "Raa7": "This is not check. Keep the pressure on the back rank."
           }
         }
       ],
