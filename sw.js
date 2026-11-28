@@ -1,10 +1,11 @@
-const version = 'replay-chess-offline-v2';
+const version = 'replay-chess-offline-v3';
 const scope = self.registration.scope;
 const cachePrefix = `replay-chess:${scope}:`;
 const cacheName = cachePrefix + version;
 
 const files = [
-  'index.html', 'style.css', 'app.js', 'engine.js', 'classify.js',
+  'index.html', 'lessons.html', 'dark.css', 'lesson-catalog.js',
+  'lesson-catalog.json', 'style.css', 'app.js', 'engine.js', 'classify.js',
   'lessons.css', 'lessons.js', 'offline.js', 'manifest.json', 'icon.svg', 'sw.js',
   'vendor/local-chessboard.js',
   'vendor/chess/chess.js',
@@ -33,6 +34,27 @@ const files = [
 const urlFor = path => new URL(path, scope).href;
 const precached = new Set(files.map(urlFor));
 const indexUrl = urlFor('index.html');
+const lessonsUrl = urlFor('lessons.html');
+const catalogUrl = urlFor('lesson-catalog.json');
+const validLessonPath = /^lessons\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)*\.json$/i;
+
+async function refreshJson(cache, url) {
+  try {
+    const response = await fetch(url, { cache: 'no-cache' });
+    if (!response.ok) return response;
+
+    // A host can reply with an HTML page for a missing file.
+    try {
+      await response.clone().json();
+    } catch {
+      return response;
+    }
+    await cache.put(url, response.clone());
+    return response;
+  } catch {
+    return (await cache.match(url)) || new Response('', { status: 503 });
+  }
+}
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -42,7 +64,7 @@ self.addEventListener('install', event => {
         const response = await fetch(url, { cache: 'reload' });
         const mime = (response.headers.get('Content-Type') || '').split(';')[0].trim();
 
-        if (!response.ok || (file !== 'index.html' && mime === 'text/html')) {
+        if (!response.ok || (!file.endsWith('.html') && mime === 'text/html')) {
           throw new Error(`Cannot cache ${file} (HTTP ${response.status}, ${mime || 'no content type'}).`);
         }
 
@@ -55,6 +77,14 @@ self.addEventListener('install', event => {
 
       const cache = await caches.open(cacheName);
       await Promise.all(responses.map(([url, response]) => cache.put(url, response)));
+      const catalog = await (await cache.match(catalogUrl)).json().catch(() => null);
+      const lessons = catalog?.files;
+
+      if (Array.isArray(lessons)) {
+        await Promise.all([...new Set(lessons)]
+          .filter(path => typeof path === 'string' && validLessonPath.test(path))
+          .map(path => refreshJson(cache, urlFor(path))));
+      }
     } catch (error) {
       const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       for (const client of clients) {
@@ -90,14 +120,20 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(event.request.url);
   const path = url.origin + url.pathname;
-  const isAppPage = event.request.mode === 'navigate' &&
-    (path === scope || path === indexUrl);
+  const navigation = event.request.mode === 'navigate';
+  const page = navigation && (path === scope || path === indexUrl)
+    ? indexUrl
+    : navigation && path === lessonsUrl ? lessonsUrl : null;
+  const lessonJson = url.href.startsWith(scope) && validLessonPath.test(path.slice(scope.length));
+  const refresh = path === catalogUrl || lessonJson;
 
-  if (!isAppPage && !precached.has(path)) return;
+  if (!page && !refresh && !precached.has(path)) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
-    const cached = await cache.match(isAppPage ? indexUrl : path);
+    if (refresh) return refreshJson(cache, path);
+
+    const cached = await cache.match(page || path);
     return cached || fetch(event.request);
   })());
 });
