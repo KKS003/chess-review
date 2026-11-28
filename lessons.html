@@ -3,103 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101114">
+  <meta name="theme-color" content="#101216">
   <title>Lessons · Replay Chess</title>
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icon.svg">
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./vendor/cm-chessboard/assets/chessboard.css">
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./lessons.css">
-  <link rel="stylesheet" href="./dark.css">
-  <script type="importmap">
-    {
-      "imports": {
-        "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js": "./vendor/chess/chess.js",
-        "https://cdn.jsdelivr.net/npm/cm-chessboard@8.15.8/src/Chessboard.js": "./vendor/local-chessboard.js"
-      }
-    }
-  </script>
 </head>
-<body>
-  <header class="site-header">
-    <div class="brand">
-      <span aria-hidden="true">♞</span> Replay Chess
-      <nav class="replay-links" aria-label="Main sections">
-        <a href="./index.html">Review</a>
-        <a href="./lessons.html" aria-current="page">Lessons</a>
-      </nav>
-    </div>
-  </header>
-  <main>
-    <h1 id="lessons-title">Lessons</h1>
-    <p id="offline-status" class="hint offline-status" role="status">Preparing offline files…</p>
-    <section id="lessons" aria-labelledby="lessons-title">
-      <div class="lesson-layout">
-        <div class="card panel">
-          <h3>Lesson library</h3>
-          <p id="catalog-status" class="hint" role="status">Loading lesson list…</p>
-
-          <div hidden>
-            <input id="lesson-files" type="file" multiple disabled>
-            <button id="lesson-copy" type="button">Copy AI prompt</button>
-            <textarea id="lesson-prompt" readonly hidden></textarea>
-          </div>
-
-          <p id="lesson-import-status" class="hint" role="status" hidden></p>
-          <ul id="lesson-library" aria-label="Imported lessons"></ul>
-        </div>
-        <article id="lesson-view" class="card panel" hidden>
-          <h3 id="lesson-title"></h3>
-          <p id="lesson-progress" class="hint"></p>
-          <div id="lesson-play-area" hidden>
-            <div id="lesson-board-frame">
-              <div id="lesson-board" aria-label="Lesson chessboard"></div>
-              <svg id="lesson-overlay" viewBox="0 0 8 8" aria-hidden="true">
-                <defs>
-                  <marker id="lesson-arrow-head" viewBox="0 0 1 1" refX=".85" refY=".5"
-                    markerWidth=".48" markerHeight=".48" markerUnits="userSpaceOnUse"
-                    orient="auto">
-                    <path d="M 0 0 L 1 .5 L 0 1 Z" fill="#ffb235"></path>
-                  </marker>
-                </defs>
-                <rect id="lesson-highlight" width="1" height="1" hidden></rect>
-                <line id="lesson-reply-arrow" stroke="#ffb235" stroke-width=".20" stroke-linecap="round"
-                  marker-end="url(#lesson-arrow-head)" hidden></line>
-              </svg>
-            </div>
-          </div>
-          <div id="lesson-explanation" class="lesson-explanation" data-tone="info">
-            <p id="lesson-goal"></p>
-            <div aria-live="polite">
-              <p id="lesson-message"></p>
-              <p id="lesson-hint" hidden></p>
-            </div>
-          </div>
-          <label id="lesson-practice-label" class="lesson-toggle" hidden>
-            <input id="lesson-practice" type="checkbox"> Let me play my side
-          </label>
-          <form id="lesson-san-form" class="actions lesson-san" hidden>
-            <div>
-              <label for="lesson-san">Or enter a move in SAN</label>
-              <input id="lesson-san" type="text" placeholder="e.g. Nf3" autocomplete="off"
-                autocapitalize="off" spellcheck="false" required>
-            </div>
-            <button type="submit">Play move</button>
-          </form>
-          <div class="actions">
-            <button id="lesson-back" type="button" hidden>Back</button>
-            <button id="lesson-next" type="button" hidden>Next</button>
-            <button id="lesson-solution" type="button" hidden>Show solution</button>
-            <button id="lesson-retry" type="button" hidden>Retry</button>
-            <button id="lesson-next-section" class="primary" type="button" hidden>Next section</button>
-          </div>
-          <p id="lesson-attempts" class="hint"></p>
-        </article>
-      </div>
-    </section>
-  </main>
-  <script type="module" src="./lessons.js"></script>
-  <script type="module" src="./lesson-catalog.js"></script>
-  <script type="module" src="./offline.js"></script>
+<body data-page="lessons">
+  <header id="header"></header>
+  <main id="app"></main>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

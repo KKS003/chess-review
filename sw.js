@@ -1,13 +1,15 @@
-const version = 'replay-chess-offline-v4';
 const scope = self.registration.scope;
-const cachePrefix = `replay-chess:${scope}:`;
-const cacheName = cachePrefix + version;
+const prefix = `replay-chess:${scope}:`;
+const cacheName = `${prefix}rewrite-v1`;
+const urlFor = path => new URL(path, scope).href;
+const catalogUrl = urlFor('lesson-catalog.json');
+const lessonPattern = /^lessons\/(?:[\w-]+\/)*[\w.-]+\.json$/i;
 
 const files = [
-  'index.html', 'lessons.html', 'dark.css', 'lesson-catalog.js',
-  'lesson-catalog.json', 'style.css', 'app.js', 'engine.js', 'classify.js',
-  'lessons.css', 'lessons.js', 'offline.js', 'manifest.json', 'icon.svg', 'sw.js',
-  'vendor/local-chessboard.js',
+  'index.html', 'lessons.html', 'play.html', 'style.css',
+  'app.js', 'board-ui.js', 'engine.js', 'storage.js',
+  'review.js', 'lessons.js', 'play.js', 'sw.js',
+  'lesson-catalog.json', 'manifest.json', 'icon.svg',
   'vendor/chess/chess.js',
   'vendor/chess/chess.js.map',
   'vendor/chess/LICENSE',
@@ -31,29 +33,27 @@ const files = [
   'vendor/stockfish/Copying.txt',
 ];
 
-const urlFor = path => new URL(path, scope).href;
-const precached = new Set(files.map(urlFor));
-const indexUrl = urlFor('index.html');
-const lessonsUrl = urlFor('lessons.html');
-const catalogUrl = urlFor('lesson-catalog.json');
-const validLessonPath = /^lessons\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)*\.json$/i;
+const staticUrls = new Set(files.map(urlFor));
 
 async function refreshJson(cache, url) {
-  try {
-    const response = await fetch(url, { cache: 'no-cache' });
-    if (!response.ok) return response;
+  let response;
 
-    // A host can reply with an HTML page for a missing file.
-    try {
-      await response.clone().json();
-    } catch {
-      return response;
-    }
-    await cache.put(url, response.clone());
-    return response;
+  try {
+    response = await fetch(url, { cache: 'no-cache' });
   } catch {
     return (await cache.match(url)) || new Response('', { status: 503 });
   }
+
+  if (response.ok) {
+    try {
+      await response.clone().json();
+      await cache.put(url, response.clone());
+    } catch {
+      // Return the original response so the page can report invalid JSON.
+    }
+  }
+
+  return response;
 }
 
 self.addEventListener('install', event => {
@@ -65,11 +65,11 @@ self.addEventListener('install', event => {
         const mime = (response.headers.get('Content-Type') || '').split(';')[0].trim();
 
         if (!response.ok || (!file.endsWith('.html') && mime === 'text/html')) {
-          throw new Error(`Cannot cache ${file} (HTTP ${response.status}, ${mime || 'no content type'}).`);
+          throw new Error(`Could not cache ${file}. HTTP ${response.status}.`);
         }
 
         if (file.endsWith('.wasm') && mime !== 'application/wasm') {
-          throw new Error(`${file} must be served as application/wasm.`);
+          throw new Error(`The server must serve ${file} as application/wasm.`);
         }
 
         return [url, response];
@@ -77,19 +77,18 @@ self.addEventListener('install', event => {
 
       const cache = await caches.open(cacheName);
       await Promise.all(responses.map(([url, response]) => cache.put(url, response)));
-      const catalog = await (await cache.match(catalogUrl)).json().catch(() => null);
-      const lessons = catalog?.files;
 
-      if (Array.isArray(lessons)) {
-        await Promise.all([...new Set(lessons)]
-          .filter(path => typeof path === 'string' && validLessonPath.test(path))
-          .map(path => refreshJson(cache, urlFor(path))));
+      const catalog = await (await cache.match(catalogUrl)).json().catch(() => null);
+      if (Array.isArray(catalog?.files)) {
+        await Promise.all([...new Set(catalog.files)]
+          .filter(file => typeof file === 'string' && lessonPattern.test(file))
+          .map(file => refreshJson(cache, urlFor(file))));
       }
     } catch (error) {
       const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       for (const client of clients) {
         if (client.url.startsWith(scope)) {
-          client.postMessage({ type: 'replay-cache-error', message: error.message });
+          client.postMessage({ type: 'replay-install-error', message: error.message });
         }
       }
       throw error;
@@ -99,20 +98,12 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const legacyPrefix = `chess-review:${scope}:`;
     const names = await caches.keys();
-    await Promise.all(names
-      .filter(name => name !== cacheName &&
-        (name.startsWith(cachePrefix) || name.startsWith(legacyPrefix)))
+    await Promise.all(names.filter(name => name !== cacheName &&
+      (name.startsWith(prefix) || name.startsWith(`chess-review:${scope}:`)))
       .map(name => caches.delete(name)));
     await self.clients.claim();
   })());
-});
-
-self.addEventListener('message', event => {
-  if (event.data === 'replay-offline-status') {
-    event.ports[0]?.postMessage({ version });
-  }
 });
 
 self.addEventListener('fetch', event => {
@@ -120,20 +111,15 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(event.request.url);
   const path = url.origin + url.pathname;
-  const navigation = event.request.mode === 'navigate';
-  const page = navigation && (path === scope || path === indexUrl)
-    ? indexUrl
-    : navigation && path === lessonsUrl ? lessonsUrl : null;
-  const lessonJson = url.href.startsWith(scope) && validLessonPath.test(path.slice(scope.length));
-  const refresh = path === catalogUrl || lessonJson;
+  if (!path.startsWith(scope)) return;
 
-  if (!page && !refresh && !precached.has(path)) return;
+  const key = event.request.mode === 'navigate' && path === scope ? urlFor('index.html') : path;
+  const dynamic = key === catalogUrl || lessonPattern.test(key.slice(scope.length));
+  if (!dynamic && !staticUrls.has(key)) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
-    if (refresh) return refreshJson(cache, path);
-
-    const cached = await cache.match(page || path);
-    return cached || fetch(event.request);
+    if (dynamic) return refreshJson(cache, key);
+    return (await cache.match(key)) || fetch(event.request);
   })());
 });
